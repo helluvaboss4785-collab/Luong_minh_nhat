@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <title>Sân khấu diễn — Phòng Tập Vai</title>
+    <meta name="claude:search"
+        content="Sân khấu tập đối diễn với nhân vật AI có hình 3D. Diễn viên nói hoặc gõ lời thoại, nhân vật đáp bằng giọng đọc; kèm bảng chạy kịch bản theo trình tự ở bên phải.">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Lobster&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <noscript>
+        <div style="background:#b00020;color:#fff;padding:12px 16px;text-align:center;font-weight:600">
+            ⚠️ Trình duyệt đang tắt JavaScript cho trang này nên mọi nút bấm và nhân vật 3D không hoạt động. Hãy bật JavaScript cho localhost:8765 rồi tải lại trang.
+        </div>
+    </noscript>
+
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>Phòng Tập Vai</h1>
+                <p>Đèn đã bật. Bạn diễn đang chờ.</p>
+            </div>
+            <nav class="page-nav" aria-label="Điều hướng trang">
+                <a href="Phòng Tập Vai.html" class="active" aria-current="page">🎭 Sân khấu diễn</a>
+                <a href="doi-thoai.html">💬 Đối thoại &amp; Prompt AI</a>
+                <a href="thiet-lap.html">⚙️ Thiết lập &amp; Huấn luyện AI</a>
+            </nav>
+        </div>
+        <i class="dots"></i>
+    </header>
+
+    <div class="topbar">
+        <div class="topbar-card">
+            <div class="topbar-group" style="flex:1;min-width:220px">
+                <label for="pick" style="margin:0;white-space:nowrap">Vai diễn trên sân khấu:</label>
+                <select id="pick" aria-label="Chọn nhân vật" style="width:auto;min-width:180px;max-width:260px"></select>
+                <span id="actorBadge" class="pill" hidden></span>
+            </div>
+            <div class="topbar-group">
+                <a href="thiet-lap.html" id="pill-ai-stage" class="pill" style="text-decoration:none"
+                    title="Bấm để kiểm tra hoạt động và cấu hình AI">🤖 AI sẵn sàng</a>
+                <button id="runBatBtn" type="button" class="sm btn-launch"
+                    title='Khởi chạy "Chạy Phòng Tập Vai.bat" để bật máy chủ cục bộ (localhost:8765, PhoWhisper &amp; VieNeu-TTS)'>🚀 Chạy Phòng Tập Vai.bat</button>
+                <button id="checkStageHealth" type="button" class="sm soft"
+                    title="Kiểm tra AI diễn và máy chủ giọng VieNeu-TTS có đang hoạt động không">🩺 Kiểm tra AI &amp; Giọng</button>
+                <a href="thiet-lap.html" class="btn-link sm soft">⚙️ Thiết lập / Huấn luyện</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="stage-layout">
+        <!-- BÊN TRÁI: SÂN KHẤU 3D & ĐIỀU KHIỂN ĐỐI THOẠI -->
+        <div>
+            <div id="box">
+                <canvas id="cv" aria-label="Sân khấu 3D, kéo để xoay nhân vật"></canvas>
+                <div id="badge">Sẵn sàng</div>
+                <div id="tools">
+                    <button id="toggleSub" type="button" aria-pressed="false"
+                        title="Đang tắt hiện lời thoại AI — bấm để bật">💬 Hiện lời thoại</button>
+                    <button id="expandStage" type="button" aria-pressed="false"
+                        title="Phóng to màn hình AI diễn chính (phím F, nhấn F hoặc Esc để thu nhỏ)">⛶ Phóng to</button>
+                    <button id="load" type="button">Tải model 3D</button>
+                    <button id="doll" type="button">Hình mẫu</button>
+                </div>
+                <div id="sub" aria-live="polite" hidden></div>
+                <input type="file" id="file" accept=".glb" hidden>
+            </div>
+
+            <div id="talk">
+                <div class="mode-switch" role="tablist" aria-label="Chế độ diễn tập">
+                    <button id="modeHuman" type="button" class="mode-tab active" role="tab" aria-selected="true">🎭 Diễn</button>
+                    <button id="modeAuto" type="button" class="mode-tab" role="tab" aria-selected="false">🎬 Tự trình diễn (AI tự diễn)</button>
+                    <button id="modeCue" type="button" class="mode-tab" role="tab" aria-selected="false">⭐ Chỉ AI chính</button>
+                </div>
+
+                <div id="humanControls">
+                    <div id="humanRoleNote" class="hint" style="margin:0 0 8px"></div>
+                    <button class="main" id="mic" type="button" aria-pressed="false">🎙️ Bật mic nói chuyện với AI</button>
+                    <div id="micmeter" hidden><i id="micfill"></i></div>
+                    <div class="row" style="margin-top:8px;gap:8px;align-items:center">
+                        <select id="sttmode" aria-label="Chế độ nhận giọng nói"
+                            style="flex:1;min-width:190px;padding:6px 10px;font-size:13px">
+                            <option value="pho-tiny">⚡ PhoWhisper tiếng Việt (Cục bộ — Siêu nhanh)</option>
+                            <option value="pho-small">🎙️ PhoWhisper tiếng Việt (Cục bộ — Nhanh)</option>
+                            <option value="pho-medium">🎯 PhoWhisper tiếng Việt (Cục bộ — Chính xác cao)</option>
+                            <option value="gemini-audio">✨ Gemini nghe trực tiếp + đối đáp (Chuẩn nhất — cần API Key)</option>
+                        </select>
+                        <button id="replayMic" type="button" class="sm soft" hidden
+                            title="Nghe lại đoạn mic vừa thu để kiểm tra chất lượng thu âm">🔊 Nghe lại mic</button>
+                        <button id="stopReplayMic" type="button" class="sm soft" hidden
+                            title="Ngắt đoạn âm thanh nghe lại">⏹️ Dừng nghe lại</button>
+                        <label style="margin:0;font-size:12.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                            <input type="checkbox" id="confirmSend"> Sửa chữ trước khi gửi
+                        </label>
+                        <label style="margin:0;font-size:12.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                            <input type="checkbox" id="tts" checked> Đọc to
+                        </label>
+                    </div>
+                    <div class="row" style="margin-top:8px;gap:8px;align-items:center">
+                        <label for="replyDelay" style="margin:0;font-size:12.5px;white-space:nowrap">⏱️ Tốc độ reply AI:</label>
+                        <input type="range" id="replyDelay" min="0.2" max="4" step="0.1" value="1"
+                            style="flex:1;min-width:110px">
+                        <span id="replyDelayVal" style="font-size:12.5px;color:var(--mute);min-width:120px;text-align:right">1.0s (Bình thường)</span>
+                    </div>
+                    <textarea id="line" rows="2" aria-label="Lời thoại của bạn"
+                        placeholder="Hoặc gõ lời thoại ở đây… (Enter để gửi)" style="margin-top:6px"></textarea>
+                    <div class="row">
+                        <button class="main" id="send" type="button">Gửi lời thoại</button>
+                        <button id="stop" type="button">Cắt lời</button>
+                        <button id="reset" type="button" class="soft">Diễn lại từ đầu</button>
+                    </div>
+                </div>
+
+                <div id="autoControls" hidden>
+                    <div class="auto-head-row">
+                        <span class="hint" style="margin:0">🎬 AI sẽ tự nhập vai diễn toàn bộ kịch bản với chính mình — mỗi vai dùng đúng giọng nói đã thiết lập cho <b>AI chính</b> và <b>AI phụ</b>.</span>
+                        <a href="thiet-lap.html" class="btn-link sm soft">⚙️ Chỉnh giọng AI phụ</a>
+                    </div>
+                    <div id="autoCastBar" class="auto-cast-bar"></div>
+                    <div id="autoHealthBanner" class="hint" style="margin:6px 0 0"></div>
+                    <div class="row" style="margin-top:10px">
+                        <button id="autoStart" type="button" class="main">▶️ Bắt đầu tự trình diễn</button>
+                        <button id="autoStep" type="button" class="soft">⏭️ Diễn 1 câu</button>
+                        <button id="autoStop" type="button" class="soft" disabled>⏹️ Dừng</button>
+                        <button id="autoRestart" type="button" class="soft">↺ Diễn lại từ đầu</button>
+                    </div>
+                    <div class="row" style="margin-top:8px;gap:8px;align-items:center">
+                        <label for="autoGap" style="margin:0;font-size:12.5px;white-space:nowrap">⏱️ Nhịp nghỉ giữa 2 lời thoại:</label>
+                        <input type="range" id="autoGap" min="0.2" max="2.5" step="0.1" value="0.7"
+                            style="flex:1;min-width:110px">
+                        <span id="autoGapVal" style="font-size:12.5px;color:var(--mute);min-width:100px;text-align:right">0.7s (Tự nhiên)</span>
+                    </div>
+                </div>
+
+                <div id="cueControls" hidden>
+                    <div class="auto-head-row">
+                        <span id="cueVoiceBadge" class="cast-pill is-main"></span>
+                        <a href="thiet-lap.html" class="btn-link sm soft">⚙️ Chỉnh giọng AI chính</a>
+                    </div>
+                    <div id="cueHealthBanner" class="hint" style="margin:6px 0 0"></div>
+                    <div id="cuePreview" class="cue-preview"></div>
+                    <div class="row" style="margin-top:10px">
+                        <button id="cueNext" type="button" class="main">▶️ Đọc câu AI chính tiếp theo</button>
+                        <button id="cueStop" type="button" class="soft" disabled>⏹️ Dừng đọc</button>
+                        <button id="cueRestart" type="button" class="soft">↺ Về câu AI chính đầu tiên</button>
+                    </div>
+                </div>
+
+                <div id="status"></div>
+                <div id="log"></div>
+            </div>
+        </div>
+
+        <!-- BÊN PHẢI: KỊCH BẢN LỜI THOẠI ĐANG CHẠY THEO ĐÚNG TRÌNH TỰ -->
+        <aside class="script-panel" aria-label="Kịch bản lời thoại">
+            <div class="script-head">
+                <div class="script-head-top">
+                    <h2>📜 Kịch bản lời thoại</h2>
+                    <div class="row" style="margin:0">
+                        <span id="scriptProgress" class="pill pink" hidden></span>
+                        <a href="thiet-lap.html" class="btn-link sm soft" title="Soạn hoặc tải file kịch bản">⚙️ Soạn kịch bản</a>
+                    </div>
+                </div>
+                <div id="scriptControls" class="script-controls" hidden>
+                    <button id="playNextScriptLine" type="button" class="main sm">▶️ AI đọc câu tiếp</button>
+                    <button id="resetScriptPos" type="button" class="sm soft">↺ Về đầu kịch bản</button>
+                    <label title="Buộc AI bám sát đúng câu thoại và trình tự kịch bản">
+                        <input type="checkbox" id="strictScriptStage" checked> 🔒 Bám sát kịch bản
+                    </label>
+                    <label title="Tự động cuộn theo câu AI đang đọc">
+                        <input type="checkbox" id="autoScrollScript" checked> Tự cuộn
+                    </label>
+                </div>
+            </div>
+            <div id="scriptBody" class="script-body" aria-live="polite"></div>
+        </aside>
+    </main>
+
+    <div id="batLauncherModal" class="bat-modal-backdrop" hidden role="dialog" aria-modal="true"
+        aria-labelledby="batModalTitle">
+        <div class="bat-modal">
+            <div class="bat-modal-head">
+                <h3 id="batModalTitle">🚀 Khởi chạy Phòng Tập Vai.bat</h3>
+                <button id="batModalClose" type="button" class="bat-modal-close" aria-label="Đóng hộp thoại">✕</button>
+            </div>
+            <div id="batModalDesc" class="bat-modal-desc"></div>
+            <div id="batCmdBox" class="bat-cmd-box">
+                <code id="batCmdText"></code>
+                <button id="batCopyCmd" type="button" class="sm soft">📋 Sao chép</button>
+            </div>
+            <div id="batModalActions" class="row" style="margin-top:12px"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="shared.js"></script>
+    <script src="stage.js"></script>
+</body>
+
+</html>

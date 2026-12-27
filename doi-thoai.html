@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <title>Đối thoại &amp; Prompt AI — Phòng Tập Vai</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Lobster&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <noscript>
+        <div style="background:#b00020;color:#fff;padding:12px 16px;text-align:center;font-weight:600">
+            ⚠️ Trình duyệt đang tắt JavaScript nên trang này không hoạt động. Hãy bật JavaScript rồi tải lại trang.
+        </div>
+    </noscript>
+
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>Phòng Tập Vai</h1>
+                <p>Nhập lệnh, prompt hoặc lời thoại để đối đáp trực tiếp cùng AI chính</p>
+            </div>
+            <nav class="page-nav" aria-label="Điều hướng trang">
+                <a href="Phòng Tập Vai.html">🎭 Sân khấu diễn</a>
+                <a href="doi-thoai.html" class="active" aria-current="page">💬 Đối thoại &amp; Prompt AI</a>
+                <a href="thiet-lap.html">⚙️ Thiết lập &amp; Huấn luyện AI</a>
+            </nav>
+        </div>
+        <i class="dots"></i>
+    </header>
+
+    <div class="topbar">
+        <div class="topbar-card">
+            <div class="topbar-group" style="flex:1;min-width:220px">
+                <label for="pick" style="margin:0;white-space:nowrap">AI chính đang đối thoại:</label>
+                <select id="pick" aria-label="Chọn nhân vật AI chính" style="width:auto;min-width:180px;max-width:260px"></select>
+                <span id="promptVoiceBadge" class="pill"></span>
+            </div>
+            <div class="topbar-group">
+                <span id="pill-ai-prompt" class="pill">🤖 Chưa kiểm tra</span>
+                <button id="checkPromptHealth" type="button" class="sm soft"
+                    title="Kiểm tra AI diễn và máy chủ giọng VieNeu-TTS">🩺 Kiểm tra AI &amp; Giọng</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="prompt-layout">
+        <!-- BÊN TRÁI: KHUNG NHẬP LỆNH / PROMPT & HỘI THOẠI VỚI AI CHÍNH -->
+        <section class="card prompt-main-card">
+            <div class="card-head">
+                <h2 class="card-title">💬 Đối thoại &amp; Prompt AI chính</h2>
+                <div class="row" style="margin:0;gap:8px;align-items:center">
+                    <label style="margin:0;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                        <input type="checkbox" id="tts" checked> Đọc to
+                    </label>
+                    <label style="margin:0;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer"
+                        title="Chỉ trả lời bằng nguyên văn lời thoại kịch bản đã lập trình">
+                        <input type="checkbox" id="lockScriptReplies" checked> 🔒 Bám sát thoại kịch bản
+                    </label>
+                    <button id="stopPromptVoice" type="button" class="sm soft">⏹️ Dừng đọc</button>
+                    <button id="clearPromptChat" type="button" class="sm soft">🗑️ Xóa chat</button>
+                </div>
+            </div>
+
+            <div id="promptChat" class="prompt-chat" aria-live="polite"></div>
+
+            <div class="prompt-input-wrap">
+                <textarea id="promptInput" rows="2"
+                    placeholder="Nhập prompt"></textarea>
+                <div class="row" style="margin-top:8px;justify-content:space-between;align-items:center">
+                    <span id="promptStatus" class="hint" style="margin:0;flex:1">Sẵn sàng đối thoại cùng AI chính.</span>
+                    <button id="sendPrompt" type="button" class="main">📤 Gửi lệnh / Thoại</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BÊN PHẢI: GỢI Ý NHANH & KHO LỜI THOẠI KỊCH BẢN CỦA AI CHÍNH -->
+        <aside class="card prompt-side-card">
+            <h2 class="card-title" style="margin-bottom:8px">🎭 Lệnh cảm xúc nhanh</h2>
+            <div id="quickEmotionChips" class="prompt-chips"></div>
+
+            <h2 class="card-title" style="margin:14px 0 8px">📜 Thử khớp thoại kịch bản</h2>
+            <div id="quickLineChips" class="prompt-chips"></div>
+        </aside>
+    </main>
+
+    <script src="shared.js"></script>
+    <script src="prompt.js"></script>
+</body>
+
+</html>

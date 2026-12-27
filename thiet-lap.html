@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <title>Thiết lập &amp; Huấn luyện AI — Phòng Tập Vai</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Lobster&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <noscript>
+        <div style="background:#b00020;color:#fff;padding:12px 16px;text-align:center;font-weight:600">
+            ⚠️ Trình duyệt đang tắt JavaScript nên trang thiết lập không hoạt động. Hãy bật JavaScript rồi tải lại trang.
+        </div>
+    </noscript>
+
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>Phòng Tập Vai</h1>
+                <p>Thiết lập nhân vật, soạn kịch bản, huấn luyện giọng &amp; kiểm tra AI</p>
+            </div>
+            <nav class="page-nav" aria-label="Điều hướng trang">
+                <a href="Phòng Tập Vai.html">🎭 Sân khấu diễn</a>
+                <a href="doi-thoai.html">💬 Đối thoại &amp; Prompt AI</a>
+                <a href="thiet-lap.html" class="active" aria-current="page">⚙️ Thiết lập &amp; Huấn luyện AI</a>
+            </nav>
+        </div>
+        <i class="dots"></i>
+    </header>
+
+    <div class="topbar">
+        <div class="topbar-card">
+            <div class="topbar-group" style="flex:1;min-width:240px">
+                <label for="pick" style="margin:0;white-space:nowrap">Nhân vật đang chỉnh:</label>
+                <select id="pick" aria-label="Chọn nhân vật" style="width:auto;min-width:190px;max-width:280px"></select>
+                <button id="new" type="button" class="sm">➕ Thêm nhân vật</button>
+                <button id="del" type="button" class="sm soft">🗑️ Xóa</button>
+            </div>
+            <div class="topbar-group">
+                <span id="pill-script" class="pill">📜 0 câu kịch bản</span>
+                <span id="pill-ai" class="pill">🤖 Chưa kiểm tra AI</span>
+                <a href="Phòng Tập Vai.html" class="btn-link main sm">🎭 Vào Sân khấu diễn →</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="setup-layout">
+        <!-- CỘT TRÁI: HỒ SƠ NHÂN VẬT + KỊCH BẢN & HUẤN LUYỆN -->
+        <div>
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title"><span class="step-badge">1</span> Hồ sơ nhân vật &amp; Bối cảnh AI</h2>
+                    <span id="subAiCountPill" class="pill">0 AI phụ</span>
+                </div>
+
+                <div class="role-tabs" role="tablist" aria-label="Chọn nhóm nhân vật">
+                    <button id="tabMainProfile" type="button" class="role-tab active" role="tab" aria-selected="true">⭐ AI chính</button>
+                    <button id="tabSubProfile" type="button" class="role-tab" role="tab" aria-selected="false">👥 AI phụ</button>
+                </div>
+
+                <!-- PHẦN AI CHÍNH (đối thoại với người thật ở chế độ Người diễn) -->
+                <div id="mainProfilePane">
+                    <div class="hint" style="margin:4px 0 8px">⭐ Vai đã thiết lập của bạn — <b>đối thoại trực tiếp với người thật</b> trong chế độ Tập với người diễn và đóng vai chính khi Tự trình diễn.</div>
+                    <div class="two-col">
+                        <label>Tên nhân vật AI chính
+                            <input id="name" placeholder="VD: Đan Thiềm">
+                        </label>
+                        <label>Tên vai người diễn chính (tập với người)
+                            <input id="actor" placeholder="VD: Vũ Như Tô">
+                        </label>
+                    </div>
+                    <label>Tiểu sử, tính cách, bí mật (AI chính)
+                        <textarea id="bio" rows="3" placeholder="Mô tả tuổi tác, nghề nghiệp, tính cách, điều nhân vật đang giấu…"></textarea>
+                    </label>
+                    <label>Giọng điệu, xưng hô (AI chính)
+                        <input id="voice" placeholder="VD: Xưng tôi, gọi ông hoặc Ông Cả…">
+                    </label>
+                    <label>Bối cảnh và mục tiêu cảnh diễn (AI chính)
+                        <textarea id="scene" rows="3" placeholder="Không gian, thời điểm và mục tiêu của nhân vật trong cảnh này…"></textarea>
+                    </label>
+                    <div id="subAiSummaryWrap" class="sub-summary-wrap">
+                        <div class="hint" style="margin:0 0 6px">👥 Các vai phụ do <b>AI phụ</b> diễn khi Tự trình diễn (do <b>người thật nói</b> ở chế độ Tập với người diễn):</div>
+                        <div id="subAiChips" class="sub-chips"></div>
+                    </div>
+                </div>
+
+                <!-- PHẦN AI PHỤ (tự diễn ở chế độ Tự trình diễn; người thật nói ở chế độ Người diễn) -->
+                <div id="subProfilePane" hidden>
+                    <div class="hint" style="margin:4px 0 8px">👥 Các vai phụ do <b>AI phụ</b> diễn bằng giọng riêng ở chế độ <b>Tự trình diễn</b>. Ở chế độ <b>Tập với người diễn</b>, các vai này sẽ do người thật nói.</div>
+                    <div class="row" style="margin-top:0">
+                        <select id="subPick" aria-label="Chọn nhân vật AI phụ" style="flex:1;min-width:160px"></select>
+                        <button id="subNew" type="button" class="sm">➕ Thêm AI phụ</button>
+                        <button id="subExtract" type="button" class="sm soft" title="Quét lại kịch bản để thêm vai phụ còn thiếu và điền đầy đủ tiểu sử, giọng điệu, bối cảnh &amp; cảm xúc cho từng vai">✨ Quét &amp; điền hồ sơ từ kịch bản</button>
+                        <button id="subDel" type="button" class="sm soft">🗑️ Xóa</button>
+                    </div>
+                    <div id="subEmptyHint" class="hint" style="margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);border:1px dashed var(--line)" hidden>
+                        Chưa có AI phụ nào. Bấm <b>"✨ Quét vai từ kịch bản"</b> để tự tạo các vai phụ khớp tên kịch bản, hoặc bấm <b>"➕ Thêm AI phụ"</b>.
+                    </div>
+                    <div id="subFormFields">
+                        <div class="two-col">
+                            <label>Tên nhân vật AI phụ (khớp tên trong kịch bản)
+                                <input id="subName" placeholder="VD: Vũ Như Tô, Nguyễn Vũ">
+                            </label>
+                            <label>Sắc thái cảm xúc ưu tiên (AI phụ)
+                                <select id="subEmo">
+                                    <option value="">Tự động theo lời thoại</option>
+                                    <option value="Ấm áp, tình cảm, gần gũi">Ấm áp, tình cảm, gần gũi</option>
+                                    <option value="Trầm lắng, kìm nén, giàu nội tâm">Trầm lắng, kìm nén, giàu nội tâm</option>
+                                    <option value="Căng thẳng, gay gắt, kịch tính">Căng thẳng, gay gắt, kịch tính</option>
+                                    <option value="Vui vẻ, dí dỏm, tự nhiên">Vui vẻ, dí dỏm, tự nhiên</option>
+                                    <option value="Nghiêm khắc, lạnh lùng, dứt khoát">Nghiêm khắc, lạnh lùng, dứt khoát</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label>Tiểu sử, tính cách, bí mật (AI phụ)
+                            <textarea id="subBio" rows="3" placeholder="Tính cách, vai vế, động cơ của vai phụ…"></textarea>
+                        </label>
+                        <label>Giọng điệu, xưng hô (AI phụ)
+                            <input id="subVoice" placeholder="VD: Xưng ta, gọi thầy Cả. Giọng bề trên nhưng gấp gáp lo âu…">
+                        </label>
+                        <label>Bối cảnh và mục tiêu của vai phụ
+                            <textarea id="subScene" rows="2" placeholder="Tình huống và mục tiêu của vai phụ trong cảnh này…"></textarea>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title"><span class="step-badge">2</span> Kịch bản lời thoại &amp; Huấn luyện AI</h2>
+                    <span id="scriptCountBadge" class="pill pink">0 câu</span>
+                </div>
+
+                <div class="preset-bar">
+                    <span class="preset-label">🎭 Nạp nhanh "Vĩnh biệt Cửu Trùng Đài" (Hồi V — chỉ diễn Lớp I &amp; II, giữ nguyên giọng đã học):</span>
+                    <div class="row" style="margin-top:6px">
+                        <button id="loadCtdDanThiem" type="button" class="sm soft">📜 Nạp vai AI: Đan Thiềm (Bạn diễn: Vũ Như Tô)</button>
+                        <button id="loadCtdVuNhuTo" type="button" class="sm soft">📜 Nạp vai AI: Vũ Như Tô (Bạn diễn: Đan Thiềm)</button>
+                        <button id="loadCtdNguyenVu" type="button" class="sm soft">📜 Nạp vai AI: Nguyễn Vũ (Bạn diễn: Vũ Như Tô)</button>
+                    </div>
+                </div>
+
+                <label for="scriptText" style="margin-top:8px">📜 Soạn kịch bản lời thoại theo đúng trình tự (hiển thị bên phải trang Sân khấu)</label>
+                <textarea id="scriptText" class="script-editor"
+                    placeholder="Mỗi dòng là một câu thoại theo đúng thứ tự diễn. Nếu để trống và không tải file, khung kịch bản ở Sân khấu sẽ để trống.&#10;VD:&#10;[LỚP I — Vũ Như Tô, Đan Thiềm]&#10;Vũ Như Tô: Có việc gì mà bà chạy hớt hơ hớt hải?&#10;Đan Thiềm: (thở hổn hển) Nguy đến nơi rồi... Ông Cả!"></textarea>
+
+                <div class="row" style="justify-content:space-between">
+                    <label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                        <input type="checkbox" id="strictScript" checked>
+                        🔒 Khóa AI bám sát đúng lời thoại &amp; trình tự kịch bản
+                    </label>
+                    <div class="row" style="margin:0">
+                        <button id="tfToEditor" type="button" class="sm soft" hidden>⬇️ Gộp file vào ô soạn</button>
+                        <button id="clearScript" type="button" class="sm soft" hidden>🧹 Xóa kịch bản soạn</button>
+                    </div>
+                </div>
+
+                <label for="contextRef" style="margin-top:12px">📚 Tư liệu bối cảnh &amp; Các lớp tham khảo (chỉ học ngữ cảnh, tâm lý &amp; âm điệu — KHÔNG diễn)</label>
+                <textarea id="contextRef" rows="4"
+                    placeholder="Dán tóm tắt hoặc nội dung các lớp khác (VD: Lớp III đến Lớp IX) để AI hiểu sâu bi kịch, động cơ và cảm xúc nhân vật nhưng không nhảy sang diễn các lớp này…"></textarea>
+                <div class="row" style="margin-top:6px">
+                    <label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                        <input type="checkbox" id="scopeLock" checked>
+                        🎯 Khóa phạm vi diễn: CHỈ diễn &amp; đối thoại theo kịch bản chính (Lớp I &amp; II), không diễn sang phần bối cảnh tham khảo
+                    </label>
+                </div>
+
+                <div class="vfile-box" id="tfbox">
+                    <label style="margin-top:0">📄 File thoại / kịch bản của nhân vật</label>
+                    <div class="row">
+                        <button id="tfup" type="button" class="sm">📄 Tải file thoại</button>
+                        <button id="tfclr" type="button" class="sm soft" hidden>Xóa tất cả file</button>
+                    </div>
+                    <input type="file" id="tffile" accept=".txt,.srt,.vtt,.md,.json,.csv,.docx" multiple hidden>
+                    <div id="tfhint" class="hint">Hỗ trợ .txt, .srt, .vtt, .docx, .md, .json, .csv (có thể chọn nhiều file, giữ nguyên đúng trình tự dòng).</div>
+                    <div id="tflist" class="tlist"></div>
+                    <div id="tfprev" class="tpreview" hidden></div>
+                </div>
+
+                <div class="vfile-box" id="tvbox">
+                    <label style="margin-top:0">🎬 Video đoạn thoại mô phỏng nhân vật</label>
+                    <div class="row">
+                        <button id="tvup" type="button" class="sm">🎬 Tải video mẫu</button>
+                        <button id="tvCloneVoice" type="button" class="sm main" hidden title="Tách âm thanh từ video huấn luyện này và nhân bản làm giọng 1:1 cho AI chính qua VieNeu-TTS">🧬 Nhân bản giọng từ video này (VieNeu-TTS)</button>
+                        <button id="tvclr" type="button" class="sm soft" hidden>Xóa video</button>
+                    </div>
+                    <input type="file" id="tvfile" accept="video/*,.mp4,.webm,.mov,.mkv,.ogg" hidden>
+                    <div id="tvname" class="hint">Chèn video nhân vật trò chuyện (.mp4, .webm, .mov…) để AI học nhịp điệu và sắc thái cảm xúc.</div>
+                    <video id="tvid" controls playsinline hidden></video>
+                </div>
+
+                <label>Sắc thái cảm xúc ưu tiên
+                    <select id="temo">
+                        <option value="">Tự động theo video &amp; file thoại</option>
+                        <option value="Ấm áp, tình cảm, gần gũi">Ấm áp, tình cảm, gần gũi</option>
+                        <option value="Trầm lắng, kìm nén, giàu nội tâm">Trầm lắng, kìm nén, giàu nội tâm</option>
+                        <option value="Căng thẳng, gay gắt, kịch tính">Căng thẳng, gay gắt, kịch tính</option>
+                        <option value="Vui vẻ, dí dỏm, tự nhiên">Vui vẻ, dí dỏm, tự nhiên</option>
+                        <option value="Nghiêm khắc, lạnh lùng, dứt khoát">Nghiêm khắc, lạnh lùng, dứt khoát</option>
+                    </select>
+                </label>
+
+                <label>Ghi chú ngữ cảnh, cảm xúc từ video / file (hoặc điều cần tránh lệch vai)
+                    <textarea id="tvnote" rows="2" placeholder="VD: Nói chậm, hay ngập ngừng, ngoài nghiêm khắc trong thương con…"></textarea>
+                </label>
+
+                <label>Lời thoại mẫu bổ sung (tự lưu khi bạn bấm "Đúng vai" ở Sân khấu)
+                    <textarea id="examples" rows="2" placeholder="Những câu nói đặc trưng của nhân vật…"></textarea>
+                </label>
+
+                <div id="tinfo" class="hint" style="margin-top:8px"></div>
+            </section>
+        </div>
+
+        <!-- CỘT PHẢI: KẾT NỐI & KIỂM TRA AI + GIỌNG NÓI & MICRO -->
+        <div>
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title"><span class="step-badge">3</span> Kết nối AI &amp; Kiểm tra hoạt động</h2>
+                </div>
+
+                <label style="margin-top:0">Nguồn AI đối đáp
+                    <select id="aiprovider">
+                        <option value="auto">Tự động (Claude.ai → API Key → Đối diễn cục bộ)</option>
+                        <option value="gemini">Google Gemini API</option>
+                        <option value="openai">OpenAI / OpenRouter / Ollama</option>
+                        <option value="local">Đối diễn cục bộ theo kịch bản (không cần key)</option>
+                    </select>
+                </label>
+
+                <div id="aikey-wrap">
+                    <div class="two-col">
+                        <label>API Key (chỉ lưu trên máy bạn)
+                            <input type="password" id="aikey" placeholder="AIza... (Gemini) hoặc sk-... (OpenAI)">
+                        </label>
+                        <label>Model (để trống dùng mặc định)
+                            <input id="aimodel" placeholder="gemini-2.5-flash hoặc gpt-4o-mini">
+                        </label>
+                    </div>
+                    <div id="aiurl-wrap" hidden>
+                        <label>API Endpoint
+                            <input id="aiurl" placeholder="https://api.openai.com/v1/chat/completions">
+                        </label>
+                    </div>
+                </div>
+
+                <div id="aiinfo" class="hint" style="margin-top:8px"></div>
+
+                <!-- BẢNG KIỂM TRA HOẠT ĐỘNG & TỐC ĐỘ TRẢ LỜI AI -->
+                <div class="diag-box">
+                    <div class="row" style="margin-top:0;justify-content:space-between">
+                        <strong style="font-size:14px">🩺 Kiểm tra hoạt động &amp; tốc độ trả lời AI</strong>
+                        <div class="row" style="margin:0">
+                            <button id="checkAI" type="button" class="main sm">🔍 Kiểm tra AI ngay</button>
+                            <button id="benchAI" type="button" class="sm soft" title="Gửi 3 lượt kiểm tra liên tiếp để tính tốc độ trung bình">📊 Đo 3 lần</button>
+                            <button id="resetDiag" type="button" class="sm soft" title="Xóa lịch sử kiểm tra và đặt lại kết quả đo tốc độ AI">🗑️ Xóa lịch sử</button>
+                        </div>
+                    </div>
+
+                    <div class="diag-grid">
+                        <div class="metric-tile">
+                            <div class="metric-label">Trạng thái AI</div>
+                            <div id="diagStatus" class="metric-val">⚪ Chưa kiểm tra</div>
+                            <div id="diagProvider" class="metric-sub">—</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-label">Tốc độ trả lời</div>
+                            <div id="diagSpeed" class="metric-val">—</div>
+                            <div id="diagRating" class="metric-sub">Bấm kiểm tra để đo</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-label">Trung bình &amp; STT</div>
+                            <div id="diagAvg" class="metric-val">—</div>
+                            <div id="diagStt" class="metric-sub">Đang kiểm tra STT…</div>
+                        </div>
+                    </div>
+
+                    <div id="diagDetail" class="diag-log">Bấm "🔍 Kiểm tra AI ngay" để xác nhận AI có đang hoạt động không và đo tốc độ phản hồi thực tế (ms / giây).</div>
+                    <div id="diagHistory" class="diag-history"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title"><span class="step-badge">4</span> Giọng nói AI &amp; Micro</h2>
+                </div>
+
+                <div class="voice-target-switcher">
+                    <div class="row" style="margin-top:0">
+                        <button id="vtMain" type="button" class="sm main">⭐ Giọng AI chính</button>
+                        <button id="vtSub" type="button" class="sm soft">👥 Giọng AI phụ</button>
+                        <select id="voiceSubPick" aria-label="Chọn AI phụ để chỉnh giọng" style="flex:1;min-width:140px" hidden></select>
+                    </div>
+                    <div id="voiceTargetBanner" class="voice-target-banner">Đang chỉnh giọng cho: ⭐ AI chính</div>
+                </div>
+
+                <div class="row" role="group" aria-label="Chọn kiểu giọng nói" style="margin-top:8px">
+                    <button id="sf" type="button" class="sm">👩 Giọng nữ</button>
+                    <button id="sm" type="button" class="sm">👨 Giọng nam</button>
+                    <button id="sc" type="button" class="sm">📁 Giọng từ file</button>
+                </div>
+
+                <label>Giọng đọc hệ thống
+                    <select id="vn"></select>
+                </label>
+
+                <div class="two-col">
+                    <label>Độ cao giọng
+                        <div class="range-row">
+                            <input type="range" id="pitch" min="0.5" max="1.8" step="0.1">
+                            <span id="pitchVal" class="range-val">1.0</span>
+                        </div>
+                    </label>
+                    <label>Tốc độ đọc
+                        <div class="range-row">
+                            <input type="range" id="rate" min="0.6" max="1.5" step="0.1">
+                            <span id="rateVal" class="range-val">1.0x</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="vfile-box" id="vfile-box">
+                    <label style="margin-top:0">Chèn giọng cho AI bằng file âm thanh</label>
+                    <div class="row">
+                        <button id="vup" type="button" class="sm">📂 Tải file giọng / video</button>
+                        <button id="trainCurrentVoice" type="button" class="sm main" hidden title="Đăng ký &amp; khóa giọng nhân bản 1:1 trên máy chủ VieNeu-TTS cho nhân vật đang chọn">🧬 Huấn luyện giọng AI này</button>
+                        <button id="vclr" type="button" class="sm soft" hidden>Xóa file</button>
+                    </div>
+                    <input type="file" id="vfile" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac,.mp4,.mov,.mkv" hidden>
+                    <div id="vfname" class="hint">Hỗ trợ .mp3, .wav, .m4a, .ogg, .webm, .mp4… (tự lưu riêng cho từng nhân vật)</div>
+                    <div id="localVoiceStatus" class="hint" style="margin-top:6px"></div>
+                    <div class="row" style="margin-top:6px">
+                        <button id="trainAllScript" type="button" class="sm soft" title="Nhân bản tất cả file giọng đã tải và tổng hợp sẵn toàn bộ kịch bản qua VieNeu-TTS để diễn đúng giọng, cảm xúc và không độ trễ">🎬 Huấn luyện toàn bộ dàn vai &amp; kịch bản</button>
+                    </div>
+                    <div id="trainProgress" class="hint" style="margin-top:4px"></div>
+                    <audio id="vprev" controls hidden></audio>
+                    <label id="vmode-wrap" hidden>Cách dùng file giọng
+                        <select id="vmode">
+                            <option value="local-transfer">🧬 Nhân bản giọng thật 1:1 cục bộ từ file (VieNeu-TTS AI — Miễn phí, nói theo kịch bản &amp; cảm xúc)</option>
+                            <option value="clone">☁️ Sao chép giọng 1:1 trên mây (ElevenLabs — cần API Key gói trả phí)</option>
+                            <option value="match">🎙️ Khớp tông nhanh trên trình duyệt (không cần server)</option>
+                            <option value="play">🔇 Chỉ phát lại nguyên file gốc (không đọc kịch bản)</option>
+                        </select>
+                    </label>
+                    <div id="vkey-wrap" hidden>
+                        <label>ElevenLabs API Key (chỉ lưu trên máy bạn)
+                            <input type="password" id="vkey" placeholder="sk_... (dán API Key ElevenLabs)">
+                        </label>
+                        <div class="row" style="margin-top:6px">
+                            <button id="checkElKey" type="button" class="sm main">🔍 Kiểm tra Key &amp; tải giọng</button>
+                            <button id="switchAllLocal" type="button" class="sm soft" title="Chuyển AI chính và toàn bộ AI phụ sang nhân bản giọng cục bộ miễn phí bằng VieNeu-TTS, không cần ElevenLabs Key">🧬 Dùng VieNeu-TTS cục bộ miễn phí (không cần Key)</button>
+                            <button id="recloneEl" type="button" class="sm soft" title="Xóa liên kết giọng nhân bản cũ để tạo lại từ file âm thanh mới">🔄 Nhân bản lại từ file</button>
+                            <button id="clearElCache" type="button" class="sm soft" title="Xóa các câu thoại ElevenLabs đã lưu cache">🧹 Xóa cache thoại</button>
+                        </div>
+                        <div id="elStatus" class="hint" style="margin-top:6px"></div>
+                        <label style="margin-top:8px">Hoặc chọn giọng có sẵn trên tài khoản ElevenLabs (nếu không tạo mới từ file)
+                            <select id="elVoicePick">
+                                <option value="">— Tự động nhân bản từ file đã tải —</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:10px">
+                    <button id="test" type="button" class="main sm">🔊 Nghe thử giọng</button>
+                    <button id="stopVoice" type="button" class="sm soft">⏹️ Dừng đọc</button>
+                    <label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                        <input type="checkbox" id="tts" checked> Đọc to khi diễn
+                    </label>
+                </div>
+                <div class="row" style="margin-top:8px">
+                    <label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                        <input type="checkbox" id="emotionProsody" checked>
+                        🎭 Tự động điều chỉnh âm điệu (nhịp, tông, sắc thái) theo cảm xúc nhân vật trên nền giọng đã học
+                    </label>
+                </div>
+                <div id="vinfo" class="hint" style="margin-top:8px"></div>
+
+                <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+
+                <label style="margin-top:0">🎙️ Chế độ nhận giọng nói (Micro)
+                    <select id="sttmode">
+                        <option value="pho-tiny">⚡ PhoWhisper tiếng Việt (Cục bộ — Siêu nhanh)</option>
+                        <option value="pho-small">🎙️ PhoWhisper tiếng Việt (Cục bộ — Nhanh)</option>
+                        <option value="pho-medium">🎯 PhoWhisper tiếng Việt (Cục bộ — Chính xác cao)</option>
+                        <option value="gemini-audio">✨ Gemini nghe trực tiếp + đối đáp (Chuẩn nhất — cần API Key)</option>
+                    </select>
+                </label>
+
+                <label>⏱️ Độ trễ chờ ngừng nói / tốc độ reply AI
+                    <div class="range-row">
+                        <input type="range" id="replyDelay" min="0.2" max="4" step="0.1" value="1">
+                        <span id="replyDelayVal" class="range-val">1.0s (Bình thường)</span>
+                    </div>
+                </label>
+
+                <div class="row" style="margin-top:10px">
+                    <label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                        <input type="checkbox" id="confirmSend"> Sửa chữ nhận diện từ micro trước khi gửi
+                    </label>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="shared.js"></script>
+    <script src="setup.js"></script>
+</body>
+
+</html>
